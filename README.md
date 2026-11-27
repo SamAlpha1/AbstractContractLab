@@ -10,7 +10,7 @@ npm run compile
 npm run deploy
 ```
 
-Set `ABSTRACT_RPC_URL`, `ABSTRACT_CHAIN_ID` and `PRIVATE_KEY` in `.env` before deployment. Never commit `.env`.
+Set `ABSTRACT_RPC_URL`, `ABSTRACT_CHAIN_ID` and `PRIVATE_KEY` in `.env` before deployment. The deploy script refuses to run without an explicit RPC URL and private key, and verifies the RPC chain ID before sending a transaction. Never commit `.env`.
 
 ---
 
