@@ -1,6 +1,6 @@
 export function loadDeployConfig(env = process.env) {
   const rpcUrl = typeof env.ABSTRACT_RPC_URL === "string" ? env.ABSTRACT_RPC_URL : "";
-  if (!rpcUrl || rpcUrl !== rpcUrl.trim() || /\\s/.test(rpcUrl)) {
+  if (!rpcUrl || rpcUrl !== rpcUrl.trim() || [...rpcUrl].some((char) => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127)) {
     throw new Error("ABSTRACT_RPC_URL must be an explicit HTTP(S) URL without whitespace.");
   }
 
