@@ -1,9 +1,16 @@
 import hre from "hardhat";
 
 async function main() {
-  const rpcUrl = process.env.ABSTRACT_RPC_URL;
-  if (!rpcUrl || !/^https?:\/\//i.test(rpcUrl)) {
-    throw new Error("ABSTRACT_RPC_URL must be an explicit HTTP(S) URL; refusing implicit localhost deployment.");
+  const rpcUrl = (process.env.ABSTRACT_RPC_URL || "").trim();
+  let parsedRpcUrl;
+  try {
+    parsedRpcUrl = new URL(rpcUrl);
+  } catch {
+    throw new Error("ABSTRACT_RPC_URL must be an explicit absolute HTTP(S) URL.");
+  }
+  if (!["http:", "https:"].includes(parsedRpcUrl.protocol) || !parsedRpcUrl.hostname
+      || parsedRpcUrl.username || parsedRpcUrl.password || parsedRpcUrl.hash) {
+    throw new Error("ABSTRACT_RPC_URL must use HTTP(S), include a hostname, and omit credentials and fragments.");
   }
 
   const privateKey = process.env.PRIVATE_KEY;
@@ -23,7 +30,7 @@ async function main() {
 
   const { ethers } = await hre.network.create();
   const network = await ethers.provider.getNetwork();
-  if (Number(network.chainId) !== expectedChainId) {
+  if (network.chainId !== BigInt(expectedChainId)) {
     throw new Error(
       `RPC chain ID mismatch: expected ${expectedChainId}, received ${network.chainId}.`
     );
