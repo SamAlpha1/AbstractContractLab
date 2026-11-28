@@ -8,21 +8,24 @@ permissions:
   contents: read
 
 jobs:
-  compile:
+  validate-and-compile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - name: Install dependencies
         run: npm install
+      - name: Test deployment configuration guards
+        run: npm test
       - name: Audit production dependencies (blocking)
         run: npm audit --omit=dev --audit-level=high
       - name: Report complete dependency audit
         continue-on-error: true
         run: npm audit --audit-level=high
       - name: Check deployment script syntax
-        run: node --check scripts/deploy.js
+        run: node --check scripts/deploy.js && node --check scripts/deploy-config.js
       - name: Compile contracts
         run: npm run compile
