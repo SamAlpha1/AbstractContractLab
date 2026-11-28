@@ -1,32 +1,12 @@
 import hre from "hardhat";
+import { loadDeployConfig } from "./deploy-config.js";
 
 async function main() {
-  const rpcUrl = (process.env.ABSTRACT_RPC_URL || "").trim();
-  let parsedRpcUrl;
-  try {
-    parsedRpcUrl = new URL(rpcUrl);
-  } catch {
-    throw new Error("ABSTRACT_RPC_URL must be an explicit absolute HTTP(S) URL.");
-  }
-  if (!["http:", "https:"].includes(parsedRpcUrl.protocol) || !parsedRpcUrl.hostname
-      || parsedRpcUrl.username || parsedRpcUrl.password || parsedRpcUrl.hash) {
-    throw new Error("ABSTRACT_RPC_URL must use HTTP(S), include a hostname, and omit credentials and fragments.");
-  }
-
-  const privateKey = process.env.PRIVATE_KEY;
-  if (!privateKey || !/^0x[0-9a-fA-F]{64}$/.test(privateKey)) {
-    throw new Error("PRIVATE_KEY must be a 32-byte 0x-prefixed hexadecimal key.");
-  }
-
-  const expectedChainId = Number(process.env.ABSTRACT_CHAIN_ID || 11124);
-  if (!Number.isSafeInteger(expectedChainId) || expectedChainId <= 0) {
-    throw new Error("ABSTRACT_CHAIN_ID must be a positive safe integer.");
-  }
-
-  const initialMessage = process.env.INITIAL_MESSAGE ?? "Hello from AbstractContractLab";
-  if (initialMessage.trim().length === 0) {
-    throw new Error("INITIAL_MESSAGE must not be empty or whitespace-only.");
-  }
+  const { rpcUrl, privateKey, expectedChainId, initialMessage } = loadDeployConfig();
+  // Hardhat reads the configured network from the same environment values.
+  // Keep the validated values explicit to avoid accidental configuration drift.
+  process.env.ABSTRACT_RPC_URL = rpcUrl;
+  process.env.PRIVATE_KEY = privateKey;
 
   const { ethers } = await hre.network.create();
   const network = await ethers.provider.getNetwork();
